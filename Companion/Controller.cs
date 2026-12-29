@@ -88,7 +88,7 @@ public sealed class Controller : IDisposable
             var question = await _api.TranscribeAsync(wav, token);
             if (question.Length == 0) { _buddy.Rest(); return; }
             var clickMode = System.Text.RegularExpressions.Regex.IsMatch(question,
-                @"^\s*(?:(?:please|can you|could you|would you)\s+)*(?:click|open|launch|press|tap|اضغط|افتح|دوس|شغل)(?:\s|$)",
+                @"^\s*(?:(?:please|can you|could you|would you|i want you to|i need you to|ممكن|لو سمحت)\s+)*(?:click|open|launch|press|tap|start|اضغط|افتح|دوس|شغل)(?:\s|$)",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             Log.Information("Request: {Question}; click mode: {Mode}", question, clickMode);
             _buddy.Hide();
@@ -99,7 +99,7 @@ public sealed class Controller : IDisposable
                 await Task.Delay(200, token);
                 if (clickMode && TaskbarTarget.TryFind(question, out var tx, out var ty, out var label))
                 {
-                    text = ConfirmClick(label, tx, ty, token);
+                    text = ExecuteTaskbarClick(label, tx, ty, token);
                 }
                 else
                 {
@@ -130,6 +130,15 @@ public sealed class Controller : IDisposable
             Log.Error(ex, "Request failed");
             if (!token.IsCancellationRequested) _buddy.Say("Something went wrong. Check your key and connection.");
         }
+    }
+
+    private static string ExecuteTaskbarClick(string label, int x, int y, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!System.Windows.Forms.Screen.AllScreens.Any(s => s.Bounds.Contains(x, y))) return "Target outside screen.";
+        MouseActionService.Click(x, y);
+        Log.Information("Taskbar click sent for {Label} at {X},{Y}", label, x, y);
+        return "Clicked " + label + ".";
     }
 
     private static string ConfirmClick(string label, int x, int y, CancellationToken token)
