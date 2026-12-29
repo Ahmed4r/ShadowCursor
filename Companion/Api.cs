@@ -16,7 +16,7 @@ public sealed class Api(AiOptions options, Func<string> key, Func<string>? ttsUr
     private string TtsUrl => ttsUrl?.Invoke() is { Length: > 0 } saved ? saved : options.TtsUrl;
 
     private const string Prompt =
-        "You are a friendly buddy living next to the user's mouse cursor. You see their screens. " +
+        "You are a Windows desktop assistant. The host can execute a click when you return valid target coordinates. You see the user screens. " +
         "Your reply is spoken aloud: one to three short sentences, plain text, in the user's language. " +
         "You control an arrow on the user's screen. When the user asks where something is, how to do something, " +
         "or mentions a button, icon, menu or file (for example 'where is' or 'فين'), you MUST end with " +
@@ -38,7 +38,7 @@ public sealed class Api(AiOptions options, Func<string> key, Func<string>? ttsUr
 
     public async Task<string> AskAsync(string question, IReadOnlyList<ScreenCapture> screens, CancellationToken ct, bool clickMode = false)
     {
-        var messages = new List<object> { new { role = "system", content = clickMode ? Prompt + " The user explicitly requested one click. Return a POINT only if the requested exact target is clearly visible and unambiguous. Never choose a different target. Otherwise return POINT:none. Never promise or claim to click. Return the target center using normalized coordinates; bottom taskbar targets typically have y near 950-1000, not the middle of the image." : Prompt } };
+        var messages = new List<object> { new { role = "system", content = clickMode ? Prompt + " The user explicitly requested one click. Return a POINT only if the requested exact target is clearly visible and unambiguous. Never choose a different target. Otherwise return POINT:none. Do not ask the user to click manually. The host performs the click. Never promise or claim to have clicked. Return the target center using normalized coordinates; bottom taskbar targets typically have y near 950-1000, not the middle of the image." : Prompt } };
         foreach (var (user, assistant) in clickMode ? new List<(string User, string Assistant)>() : _history)
         {
             messages.Add(new { role = "user", content = user });
