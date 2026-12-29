@@ -1,0 +1,57 @@
+name: Release Windows app
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore ShadowCursor.slnx -r win-x64
+
+      - name: Test release build
+        run: dotnet test ShadowCursor.slnx --configuration Release --no-restore
+
+      - name: Publish self-contained Windows app
+        run: >
+          dotnet publish ShadowCursor.csproj
+          --configuration Release
+          --no-restore
+          --runtime win-x64
+          --self-contained true
+          --output release/ShadowCursor-win-x64
+
+      - name: Create release ZIP
+        shell: pwsh
+        run: Compress-Archive -Path release/ShadowCursor-win-x64/* -DestinationPath release/ShadowCursor-${{ github.ref_name }}-win-x64.zip
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShadowCursor-${{ github.ref_name }}-win-x64
+          path: release/ShadowCursor-${{ github.ref_name }}-win-x64.zip
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          "release/ShadowCursor-${{ github.ref_name }}-win-x64.zip"
+          --title "ShadowCursor ${{ github.ref_name }}"
+          --generate-notes

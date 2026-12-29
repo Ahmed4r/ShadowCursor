@@ -1,0 +1,29 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.log
+
+## Visual Studio & IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Secrets & Local Configuration (NEVER COMMIT)
+appsettings.secrets.json
+secrets.json
+.env
+*.env.local
+
+## Test & Coverage results
+TestResults/
+[Cc]overage/
+*.trx
+*.coverage

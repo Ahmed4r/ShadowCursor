@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ShadowCursor.csproj" />
+  <Project Path="ShadowCursor.Tests/ShadowCursor.Tests.csproj" />
+</Solution>
